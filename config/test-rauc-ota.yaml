@@ -1,0 +1,13 @@
+device:
+  layer: cm5
+
+image:
+  layer: image-rota
+  layout: ab_userdata
+  boot_part_size: 128M
+  system_part_size: 512M
+  data_part_size: 1G
+  name: deb13-arm64-min-ab-rauc
+
+layer:
+  base: custom-rauc-ota,trixie-minbase

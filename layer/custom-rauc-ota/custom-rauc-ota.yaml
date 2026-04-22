@@ -1,0 +1,33 @@
+# METABEGIN
+# X-Env-Layer-Name: custom-rauc-ota
+# X-Env-Layer-Category: feature
+# X-Env-Layer-Desc: Custom A/B OTA Updates via RAUC and Native Tryboot
+# X-Env-Layer-Version: 1.0.0
+# X-Env-Layer-Requires: image-rota,rpi-boot-firmware
+#
+# X-Env-VarPrefix: image
+# X-Env-Var-rootfs_type: ext4
+# X-Env-Var-rootfs_type-Desc: Force ext4 for RAUC
+# X-Env-Var-rootfs_type-Required: n
+# X-Env-Var-rootfs_type-Valid: ext4,
+# X-Env-Var-rootfs_type-Set: force
+# X-Env-Var-rootfs_type-Triggers:
+#  when=ext4 set IGconf_fs_ext4_mkfs_args="-F -b 4096" policy=force
+#
+# METAEND
+---
+mmdebstrap:
+  packages:
+    - rauc
+  customize-hooks:
+    - mkdir -p $1/etc/rauc $1/usr/lib/rauc
+    - install -m 644 layer/custom-rauc-ota/assets/system.conf $1/etc/rauc/
+    - install -m 755 layer/custom-rauc-ota/assets/rauc-custom-tryboot.sh $1/usr/lib/rauc/
+    - install -m 644 layer/custom-rauc-ota/assets/autoboot.txt $1/boot/
+    - printf "\n[boot_partition=2]\ncmdline=cmdline-rootfs-A.txt\n[boot_partition=3]\ncmdline=cmdline-rootfs-B.txt\n[all]\ndtparam=watchdog=on\n" >> $1/boot/firmware/config.txt
+    - echo "console=serial0,115200 console=tty1 root=/dev/mmcblk0p4 rootfstype=ext4 fsck.repair=yes rootwait" > $1/boot/firmware/cmdline-rootfs-A.txt
+    - echo "console=serial0,115200 console=tty1 root=/dev/mmcblk0p5 rootfstype=ext4 fsck.repair=yes rootwait" > $1/boot/firmware/cmdline-rootfs-B.txt
+    - mkdir -p $1/etc/systemd/system.conf.d $1/etc/systemd/system
+    - install -m 644 layer/custom-rauc-ota/assets/watchdog.conf $1/etc/systemd/system.conf.d/
+    - install -m 644 layer/custom-rauc-ota/assets/rauc-mark-good.service $1/etc/systemd/system/
+    - $BDEBSTRAP_HOOKS/enable-units "$1" rauc-mark-good

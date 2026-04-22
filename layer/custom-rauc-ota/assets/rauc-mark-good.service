@@ -1,0 +1,11 @@
+[Unit]
+Description=RAUC Mark Good Service
+After=multi-user.target
+
+[Service]
+Type=oneshot
+ExecStart=/usr/bin/rauc status mark-good
+RemainAfterExit=yes
+
+[Install]
+WantedBy=multi-user.target
